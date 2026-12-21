@@ -1,0 +1,11 @@
+{
+  "name": "abbymakarim",
+  "owner": { "name": "abbymakarim" },
+  "plugins": [
+    {
+      "name": "brain",
+      "source": "./",
+      "description": "A small, self-maintaining memory for coding agents."
+    }
+  ]
+}
