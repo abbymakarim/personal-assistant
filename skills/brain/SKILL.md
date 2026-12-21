@@ -17,7 +17,6 @@ A small memory that grows from normal use. Nobody has to fill it in: it learns w
   journal/     one short record per finished piece of work
 ```
 
-A project folder can have its own `BRAIN.md` for things that only matter there (see the `coding` skill for code projects). The same rules apply to it.
 
 ## 1. Look before you ask
 
@@ -107,10 +106,6 @@ quiet: false
 - "What do you remember about me?" or "about X": show the matching lines in plain words, not the raw file.
 - "Stop remembering" or "pause": set `learning: off` in `me.md` and only read from then on.
 
-## 8. Packs
+## 8. What doesn't belong here
 
-The core above is for everything. A pack adds rules for one kind of work, and loads only when a task needs it:
-
-- **coding**: project `BRAIN.md` files with `see <repo>:<path>` hints into code, checked against each repo's default branch. See the `coding` skill.
-
-Add a new pack only after the same kind of task keeps coming back.
+This brain is about the user and their world. Knowledge about a particular codebase or other specialist work belongs to that work's own pack (for code, the separate coding-assistant pack keeps a project `MAP.md`). If such a pack is installed, send those facts there; if not, keep them out of the brain.

@@ -1,7 +1,7 @@
 {
   "name": "brain",
-  "version": "0.2.0",
-  "description": "A small personal memory for AI agents that learns from everyday chat and work: who you are, your people, places, tools and habits, kept short, current and checkable. Coding is an optional pack.",
+  "version": "0.3.0",
+  "description": "A small personal memory for AI agents that learns from everyday chat and work: who you are, your people, places, tools and habits, kept short, current and checkable.",
   "author": {
     "name": "abbymakarim"
   },

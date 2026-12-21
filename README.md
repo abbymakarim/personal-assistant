@@ -4,7 +4,7 @@ A small personal memory that learns from ordinary use. You chat, ask for things 
 
 It stays small on purpose. Most memory setups fail by writing too much: every conversation adds notes, old facts sit next to new ones, and the agent reads a diary instead of helping. This brain stores only what can't be looked up again, keeps one line per thing, replaces a line when it changes, and has a hard size limit.
 
-It works for anything: email, your calendar, your computer, research, plans, and (with an optional pack) code.
+It works for everyday things: email, your calendar, your computer, research, plans. Code projects have their own companion pack (see [Coding](#coding)).
 
 ---
 
@@ -92,7 +92,7 @@ It checks that `see` paths still exist, flags lines past the stale limit, and wa
 
 ```
 /plugin marketplace add abbymakarim/personal-assistant
-/plugin install brain@abbymakarim
+/plugin install brain@personal-assistant
 ```
 
 Plugin skills are namespaced: `/brain:brain-setup`, `/brain:done`, `/brain:task`, `/brain:research`.
@@ -137,13 +137,9 @@ And four commands:
 
 ---
 
-## Packs
+## Coding
 
-The core is general. A pack adds rules for one kind of work, and loads only when a task needs it.
-
-**coding** (included): a project-level `BRAIN.md` for a repo or a folder of repos, with `see <repo>:<path>` hints that `brain-check` verifies against each repo's default branch (skipping worktrees), plus `/coding setup` and a `/coding bug` intake. Repo conventions stay in each repo's own `AGENTS.md`.
-
-Add a new pack only when the same kind of task keeps coming back. Give it the same shape: its rules, its facts, its checks.
+This brain is about you, not your codebases. For code projects, install the companion pack [coding-assistant](https://github.com/abbymakarim/coding-assitant): it keeps a project `MAP.md` checked against each repo's default branch, with its own task, bug and research commands. The two work alone or together, and never share files.
 
 ---
 
@@ -162,7 +158,6 @@ skills/
   done/                wrap up longer work
   task/                multi-step requests
   research/            scoped research
-  coding/              the coding pack
 install.sh
 ```
 

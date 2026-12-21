@@ -22,7 +22,6 @@ Check the brain before asking (the `brain` skill): the answer may already be the
 
 - Anything that can't be undone or reaches other people (sending, deleting, paying, booking, posting) needs the user's yes for that exact step.
 - Longer work gets a note in `~/.brain/notes/` so it can be picked up later.
-- For code, the `coding` skill adds its own rules.
 
 ## 3. Report
 
