@@ -67,7 +67,6 @@ The agent sorts what comes up before writing anything:
 
 - **When:** at the end of a reply, never in the middle of a task.
 - **How much:** up to two profile or keyword changes per conversation. Corrections and explicit requests are exempt.
-- **You see it:** one short line, like "Remembered: you prefer replies in Portuguese." Say "forget that" to undo it.
 - **Forgetting is thorough:** "forget Dana" searches her name and aliases in `me.md`, `BRAIN.md` and the brain's own skills, removes her line and the references to her, keeps everything unrelated, and tells you what else changed.
 - **Never stored** unless you explicitly ask: passwords, codes, keys, card or account numbers, health, money or legal details, and private details about other people.
 
@@ -149,7 +148,7 @@ For a separate project map and glossary, you can also use [coding-assistant](htt
 ## Settings
 
 - `BRAIN.md` first line: `<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->`
-- `me.md`: `quiet: true|false` (hide routine "Remembered" notices), `learning: on|off`
+- `me.md`: `learning: on|off`
 
 ## Layout
 
