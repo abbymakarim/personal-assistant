@@ -32,7 +32,7 @@ Most things belong nowhere: common knowledge, anything easy to look up again (a 
 | A task that could come back (a chore, a routine, a "find me…") | A Recurring line (section 4) |
 
 - Write at the end of a reply, never mid-task.
-- At most two changes to `me.md` and Keywords per conversation, unless the user asks for more. Update a line before adding one.
+- Limit `me.md` and Keywords to two changes per conversation. Corrections and explicit requests are exempt. Update a line before adding one.
 - After a change, add one short line: "Remembered: you prefer replies in Portuguese."
 - Never store passwords, codes, keys, card or account numbers, or health, money or legal details unless the user asks for that specific thing. Of other people, keep only what the user needs.
 
@@ -49,11 +49,13 @@ Most things belong nowhere: common knowledge, anything easy to look up again (a 
 
 ## 4. Recurring tasks become skills
 
-A repeat can only be noticed across conversations if the first time was written down. After finishing a task that could come back (not a plain question or chat), grep Recurring and Skills for its name and the user's words for it:
+Before a repeatable task, check Skills and Recurring by intent, even if the wording differs. Use a matching skill immediately.
 
-- A matching skill → use it and update its date.
-- A matching Recurring line → raise the count, **at most once per conversation**, and refresh the date.
-- Neither → add a line at `1×`, with the user's words as aliases:
+After finishing (skip plain questions and chat):
+
+- Used a skill → refresh its date.
+- Matching Recurring entry → refresh its date and increment **once per conversation**.
+- Neither → add a line at `1×` with the user's words as aliases:
   `- **Weekly report draft** (Friday report) — pull the week's numbers, write it Dana's way. 2× [2026-12-21]`
 
 Recurring updates are quiet and don't count toward the two changes.
@@ -80,7 +82,7 @@ At most one new skill per conversation. When the user corrects how a skill works
 
 ## 6. Keep it true
 
-`scripts/brain-check` (in this skill's folder) only reports: missing `see` paths, missing or stale dates, Skills whose folder is gone, and Keywords or `me.md` over size. Fix findings at the next natural moment: confirm, check the source, or drop the line. Drop Recurring lines that never came back; ask once before removing an unused skill.
+`scripts/brain-check` (in this skill's folder) only reports: duplicate labels, recurring tasks matching skill names, missing `see` paths, missing or stale dates, Skills whose folder is gone, and Keywords or `me.md` over size. Fix findings at the next natural moment: confirm, check the source, or drop the line. Drop Recurring lines that never came back; ask once before removing an unused skill.
 
 ## 7. What doesn't belong
 
