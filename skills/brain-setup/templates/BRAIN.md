@@ -3,7 +3,7 @@
 
 Keywords: one line per person, place, tool, habit, project or word that means something specific here. Only what can't be looked up again easily. Replace a line when it changes; never keep two versions. Full means merge or drop.
 
-Recurring: kinds of request seen more than once, with a count. The third time, the brain writes a skill and moves the line to Skills.
+Recurring: tasks that could come back, counted at most once per conversation. At 3× (three conversations), the brain writes a skill and moves the line to Skills.
 
 Skills: skills the brain wrote for itself; the date is when each was last used.
 

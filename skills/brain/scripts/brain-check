@@ -7,9 +7,9 @@
 #
 # Keywords:  `see ~/path` or `see /path` still exists (links and app names are
 #            not checked); stale or undated lines; count against the budget
-# Recurring: lines not seen within the stale limit; more than 20 lines
-# Skills:    the skill folder still exists in skills_dir; skills unused
-#            within the stale limit
+# Recurring: undated lines; lines not seen within the stale limit; more than 20 lines
+# Skills:    the skill folder still exists in skills_dir; undated lines;
+#            skills unused within the stale limit
 # me.md:     longer than 15 lines
 # Header: <!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->
 # Paths with spaces are not checked. Works with macOS bash 3.2.
@@ -92,7 +92,8 @@ while IFS= read -r line || [ -n "$line" ]; do
       ;;
     "## Recurring"*)
       rec=$((rec + 1))
-      if [ -n "$age" ] && [ "$age" -gt "$stale_days" ]; then
+      if [ -z "$age" ]; then report NODATE "$lineno" "$label: no [YYYY-MM-DD] date"
+      elif [ "$age" -gt "$stale_days" ]; then
         report STALE "$lineno" "$label: hasn't come back in $age days; drop it"
       fi
       ;;
@@ -100,7 +101,9 @@ while IFS= read -r line || [ -n "$line" ]; do
       sk=$((sk + 1))
       if [ ! -f "$skills_dir/$label/SKILL.md" ]; then
         report MISSING "$lineno" "skill $label: no $skills_dir/$label/SKILL.md"
-      elif [ -n "$age" ] && [ "$age" -gt "$stale_days" ]; then
+      elif [ -z "$age" ]; then
+        report NODATE "$lineno" "skill $label: no [YYYY-MM-DD] date"
+      elif [ "$age" -gt "$stale_days" ]; then
         report UNUSED "$lineno" "skill $label: not used in $age days; ask whether to keep it"
       fi
       ;;
