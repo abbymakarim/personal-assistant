@@ -4,7 +4,7 @@ A small personal memory that learns from ordinary use. You chat and ask for thin
 
 It stays small on purpose. Most memory setups fail by writing too much: every conversation adds notes, old facts sit next to new ones, and the agent reads a diary instead of helping. This brain stores only what can't be looked up again, keeps one line per thing, replaces a line when it changes, and has a hard size limit.
 
-It's for everyday things: email, your calendar, your computer, research, plans. Code projects have their own companion pack (see [Coding](#coding)).
+It can remember anything from your calendar preferences to how your codebase works.
 
 ---
 
@@ -144,7 +144,7 @@ Just use your agent. Things you can say:
 
 ## Coding
 
-This brain is about you, not your codebases. For code projects, install the companion pack [coding-assistant](https://github.com/abbymakarim/coding-assitant): a project `MAP.md` and `GLOSSARY.md`, checked against each repo's default branch. The two work alone or together, and never share files.
+For a separate project map and glossary, you can also use [coding-assistant](https://github.com/abbymakarim/coding-assitant). It checks `MAP.md` and `GLOSSARY.md` against each repo’s default branch.
 
 ## Settings
 
