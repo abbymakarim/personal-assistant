@@ -1,7 +1,7 @@
 {
   "name": "brain",
-  "version": "0.3.0",
-  "description": "A small personal memory for AI agents that learns from everyday chat and work: who you are, your people, places, tools and habits, kept short, current and checkable.",
+  "version": "0.4.0",
+  "description": "A small personal memory for AI agents that learns from everyday chat: who you are, your people, places, tools and habits, kept short and current. Requests that keep coming back become skills it writes itself.",
   "author": {
     "name": "abbymakarim"
   },

@@ -1,8 +1,16 @@
-<!-- brain: budget=100 stale_days=120 -->
+<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->
 # Brain
 
-One line per keyword: people, places, tools, habits, projects, words that mean something specific here. Only what can't be looked up again easily. Replace a line when it changes; never keep two versions. Full means merge or drop, never grow.
+Keywords: one line per person, place, tool, habit, project or word that means something specific here. Only what can't be looked up again easily. Replace a line when it changes; never keep two versions. Full means merge or drop.
 
-Format: `- **Keyword** (aliases) — what it means here. → Linked, Keywords. see <path, URL or app> [YYYY-MM-DD]`
+Recurring: kinds of request seen more than once, with a count. The third time, the brain writes a skill and moves the line to Skills.
+
+Skills: skills the brain wrote for itself; the date is when each was last used.
+
+Keyword format: `- **Keyword** (aliases) — what it means here. → Linked, Keywords. see <path, link or app> [YYYY-MM-DD]`
 
 ## Keywords
+
+## Recurring
+
+## Skills

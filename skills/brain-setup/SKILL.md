@@ -12,7 +12,6 @@ Skip anything that already exists, and say so.
 
 - `~/.brain/me.md` from this skill's `templates/me.md`
 - `~/.brain/BRAIN.md` from `templates/BRAIN.md`
-- `~/.brain/notes/` and `~/.brain/journal/`, with `journal/INDEX.md` containing `# Journal`
 
 ## 2. Fill in what's already clear
 
@@ -23,7 +22,7 @@ Don't ask questions. Fill `me.md` only with what is plainly evident from the con
 The agent needs a few always-loaded lines that point at the brain.
 
 - **Claude Code:** append `templates/snippet.md` to `~/.claude/CLAUDE.md` under a `## Brain` heading (create the file if needed, skip if a `## Brain` section exists). The snippet imports `me.md`, so it's loaded in every session.
-- **Other agents:** add the same lines to whatever file the agent always reads (often `AGENTS.md`), and replace the import line with "Read ~/.brain/me.md at the start of each conversation".
+- **Other agents:** add the same lines to whatever file the agent always reads (often `AGENTS.md`), and replace the import line with "Read ~/.brain/me.md at the start of each conversation". Set `skills_dir` in the `BRAIN.md` header to the folder that agent loads skills from.
 
 ## 4. Reply
 
