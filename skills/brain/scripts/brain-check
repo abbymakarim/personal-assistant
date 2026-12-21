@@ -12,7 +12,7 @@
 #            skills unused within the stale limit
 # me.md:     longer than 15 lines
 # Header: <!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->
-# Paths with spaces are not checked. Works with macOS bash 3.2.
+# A see path can contain spaces and ends before the final date. Works with macOS bash 3.2.
 
 strict=0
 map=""
@@ -64,6 +64,7 @@ label_of() { # **Term**, else the first `code` span, else the first word (no sed
   printf '%s' "$l"
 }
 
+seen=""
 kw=0; rec=0; sk=0
 section=""
 lineno=0
@@ -73,20 +74,30 @@ while IFS= read -r line || [ -n "$line" ]; do
   case "$line" in "- "*) ;; *) continue ;; esac
   label=$(label_of "$line")
   age=$(age_of "$line")
+  case "$section" in
+    "## Keywords"*) group=keyword ;;
+    "## Recurring"*) group=recurring ;;
+    "## Skills"*) group=skill ;;
+    *) continue ;;
+  esac
+  key=$(printf '%s' "$label" | tr '[:upper:]' '[:lower:]')
+  if [ "$group" != keyword ]; then
+    key=$(printf '%s' "$key" | sed -E 's/[ _-]+/-/g')
+  fi
+  case "$seen" in
+    *$'\n'"$group:$key"$'\n'*) report DUPLICATE "$lineno" "$label: repeated $group label" ;;
+  esac
+  seen="$seen"$'\n'"$group:$key"$'\n'
 
   case "$section" in
     "## Keywords"*)
       kw=$((kw + 1))
-      for hint in $(printf '%s' "$line" | grep -oE 'see [^ ]+' | sed 's/^see //'); do
-        hint=$(printf '%s' "$hint" | sed -E 's/[.,;)`]+$//')
-        case "$hint" in
-          "~"/*|/*)
-            p="$hint"
-            case "$p" in "~"/*) p="$HOME/${p#\~/}" ;; esac
-            [ -e "$p" ] || report MISSING "$lineno" "$label: $hint does not exist"
-            ;;
-        esac
-      done
+      hint=$(printf '%s\n' "$line" | sed -nE 's#^.* see (~?/.*)$#\1#p' | sed -E 's/ *\[[0-9-]+\] *$//; s/[.,;`]+$//')
+      if [ -n "$hint" ]; then
+        p="$hint"
+        case "$p" in "~"/*) p="$HOME/${p#\~/}" ;; esac
+        [ -e "$p" ] || report MISSING "$lineno" "$label: $hint does not exist"
+      fi
       if [ -z "$age" ]; then report NODATE "$lineno" "$label: no [YYYY-MM-DD] date"
       elif [ "$age" -gt "$stale_days" ]; then report STALE "$lineno" "$label: last confirmed $age days ago"; fi
       ;;
@@ -99,6 +110,10 @@ while IFS= read -r line || [ -n "$line" ]; do
       ;;
     "## Skills"*)
       sk=$((sk + 1))
+      case "$seen" in
+        *$'\n'"recurring:$key"$'\n'*) report OVERLAP "$lineno" "$label: also listed under Recurring" ;;
+        *$'\n'"recurring:$key-"*) report REVIEW "$lineno" "$label: possible match in Recurring" ;;
+      esac
       if [ ! -f "$skills_dir/$label/SKILL.md" ]; then
         report MISSING "$lineno" "skill $label: no $skills_dir/$label/SKILL.md"
       elif [ -z "$age" ]; then
