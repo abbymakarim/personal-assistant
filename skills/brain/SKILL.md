@@ -83,7 +83,3 @@ At most one new skill per conversation. When the user corrects how a skill works
 ## 6. Keep it true
 
 `scripts/brain-check` (in this skill's folder) only reports: duplicate labels, recurring tasks matching skill names, missing `see` paths, missing or stale dates, Skills whose folder is gone, and Keywords or `me.md` over size. Fix findings at the next natural moment: confirm, check the source, or drop the line. Drop Recurring lines that never came back; ask once before removing an unused skill.
-
-## 7. What doesn't belong
-
-This brain is about the user and their world. Knowledge about a codebase or other specialist work belongs to that work's own pack (for code, the coding-assistant pack). Keep it out.
