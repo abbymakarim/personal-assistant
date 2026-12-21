@@ -14,7 +14,7 @@ A small memory that grows from ordinary use. It stays small so it's quick to rea
                     ## Skills     skills the brain wrote, in skills_dir
 ```
 
-`BRAIN.md` starts with `<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->`. `me.md` may hold `quiet: true` (don't announce routine updates) and `learning: off` (read only; set by "pause learning").
+`BRAIN.md` starts with `<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->`. `me.md` may hold `learning: off` (read only; set by "pause learning").
 
 ## 1. Look before you ask
 
@@ -33,7 +33,6 @@ Most things belong nowhere: common knowledge, anything easy to look up again (a 
 
 - Write at the end of a reply, never mid-task.
 - Limit `me.md` and Keywords to two changes per conversation. Corrections and explicit requests are exempt. Update a line before adding one.
-- After a change, add one short line: "Remembered: you prefer replies in Portuguese."
 - Never store passwords, codes, keys, card or account numbers, or health, money or legal details unless the user asks for that specific thing. Of other people, keep only what the user needs.
 
 ## 3. Keywords
