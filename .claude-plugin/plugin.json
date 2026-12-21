@@ -1,8 +1,16 @@
 {
   "name": "brain",
-  "version": "0.1.0",
-  "description": "A small, self-maintaining memory for coding agents: one-line keyword map with a hard budget, session notes, and a /done step that consolidates and re-checks it.",
-  "author": { "name": "abbymakarim" },
+  "version": "0.2.0",
+  "description": "A small personal memory for AI agents that learns from everyday chat and work: who you are, your people, places, tools and habits, kept short, current and checkable. Coding is an optional pack.",
+  "author": {
+    "name": "abbymakarim"
+  },
   "repository": "https://github.com/abbymakarim/personal-assistant",
-  "keywords": ["memory", "agents", "skills", "workspace", "notes"]
+  "keywords": [
+    "memory",
+    "personal-assistant",
+    "agents",
+    "skills",
+    "notes"
+  ]
 }

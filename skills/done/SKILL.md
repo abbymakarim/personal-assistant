@@ -1,62 +1,53 @@
 ---
 name: done
-description: Close the current task and consolidate memory — update and archive the session note, add or merge at most two MAP.md keyword lines, run map-check, and write a done-sessions record. Use when the user types /done or says "mark as done", "close this task", or "we're finished".
+description: Wrap up a piece of work and let the brain learn from it — close the note, write a short journal record, update at most two brain lines, and run brain-check. Use when the user types /done or says "that's it", "we're done", "close this", "mark as done".
 disable-model-invocation: true
 ---
 
 # Done
 
-This is the only step that writes the map. Keep it short.
+The brain also learns during ordinary chat (see the `brain` skill). `/done` is the explicit wrap-up for longer work.
 
-## 1. Session note
+## 1. Note
 
-If `notes/NOTES-<session-id>.md` exists, bring it up to date. If it has no open issues, move it to `notes/archive/`. If it has open issues, keep it in `notes/` and list them in the record below.
+If this work has a note in `~/.brain/notes/` (or a project's `notes/`), bring it up to date. Nothing left open: move it into `journal/`. Something still open: keep it in `notes/` and list what's open in the record.
 
-## 2. MAP.md (at most 2 lines)
+## 2. Brain lines (at most 2)
 
-Ask: did this task cost a search to understand a word, a connection between parts, or a trap that the next task would hit again? Follow the sorting table in the `brain` skill. If yes:
+Use the sorting table in the `brain` skill. Did this work teach something lasting about the user's world, or cost real effort to find, that will matter again?
 
-- The keyword has a line already → update that line (meaning, links, trap, date). Don't add a second one.
-- No line yet → add one, in the format in the `brain` skill.
-- Over the budget in the header → merge two lines or drop the least useful one first.
+- Line exists → update it and its date.
+- No line → add one.
+- Over budget → merge or drop a line first.
 
-A task that taught nothing new adds nothing. That is the normal case.
+Work that taught nothing new adds nothing. That's normal.
 
-## 3. map-check
+## 3. brain-check
 
-Run the `brain` skill's `scripts/map-check` from the workspace root (installed by `install.sh`, it is `~/.claude/skills/brain/scripts/map-check`). For each line it flags:
+Run the `brain` skill's `scripts/brain-check` (installed by `install.sh`: `~/.claude/skills/brain/scripts/brain-check`). Fix only what this work touched; list anything else in one line.
 
-- a moved path → fix the hint if you can confirm the new location;
-- a missing path you can't place → drop the hint, keep the meaning;
-- a stale date on a line this task confirmed → refresh the date.
+## 4. Journal record
 
-Don't chase lines this task never touched. Mention them in the reply in one line.
-
-## 4. Record
-
-Write `done-sessions/YYYY-MM-DD-<short-slug>.md` and add one line to `done-sessions/INDEX.md`:
-
-`- YYYY-MM-DD — [<name>](<file>.md) — <one-line summary> — session <session-id>`
+`journal/YYYY-MM-DD-<slug>.md`, and one line in `journal/INDEX.md`:
+`- YYYY-MM-DD — [<what>](<file>.md) — <one-line summary>`
 
 ```markdown
-# <What is done>
+# <What was done>
 
 - **Done:** YYYY-MM-DD
-- **Session:** <session-id>
-- **Repos / PRs:** <branches or PR links, if any>
 
 ## Summary
-- <what was delivered and the key decisions, 2–6 bullets>
+- <what came out of it, and key decisions: 2–5 bullets>
 
-## Remaining
-- <open issues, or "None">
+## Still open
+- <or "Nothing">
 
-## Map changes
-- <lines added or changed in MAP.md, or "None">
+## Remembered
+- <brain lines added or changed, or "Nothing">
 ```
 
-No secrets, tokens, credentials or personal data in any of these files.
+No passwords, codes, keys or other secrets in any of it.
 
 ## 5. Reply
 
-Three lines at most: what was recorded, what changed in the map, and anything map-check flagged that is still open.
+Two or three lines: what was recorded, what the brain now remembers, anything still open.

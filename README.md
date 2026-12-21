@@ -1,168 +1,176 @@
-# brain
+# personal-assistant: a brain for your AI agent
 
-A small, self-maintaining memory for coding agents.
+A small personal memory that learns from ordinary use. You chat, ask for things and get work done; the agent quietly picks up who you are, the people and places in your life, the tools you use and how you like things done. Nobody has to fill it in.
 
-Most agent memory setups fail the same way: they write too much. Every session adds notes, the notes get loaded into every prompt, stale facts sit next to new ones, and the agent ends up reading a diary instead of doing the work. `brain` goes the other way. It stores only what a search would have to rediscover, caps the map at a fixed size, writes to it at one moment only (when a task is done), and re-checks it against the code.
+It stays small on purpose. Most memory setups fail by writing too much: every conversation adds notes, old facts sit next to new ones, and the agent reads a diary instead of helping. This brain stores only what can't be looked up again, keeps one line per thing, replaces a line when it changes, and has a hard size limit.
 
-It works in a single repo, a monorepo, or a folder of many repos.
+It works for anything: email, your calendar, your computer, research, plans, and (with an optional pack) code.
 
 ---
 
-## How it works
+## What it looks like
 
-### Three layers
+```
+~/.brain/
+  me.md        who you are, in about 15 lines (loaded into every conversation)
+  BRAIN.md     one line per keyword: people, places, tools, habits, projects
+  notes/       progress on longer work, so it can be picked up later
+  journal/     a short record of each finished piece of work
+```
 
-| Layer | What's in it | Portable? |
-|---|---|---|
-| **Pack** (this repo) | The mechanics: how to remember, sort, check and close work | Yes, install once |
-| **Workspace** | `MAP.md`, `notes/`, `done-sessions/`, your own local skills | No, grown per workspace |
-| **Repo** | Each repo's own `AGENTS.md` conventions | No, owned by the repo |
-
-Safety rules can be tightened by a lower layer, never relaxed. Otherwise the most specific file wins.
-
-### A general core, with coding as one pack
-
-The core is the same for every task: past work first, sorting what you learn, notes, and `/done`. The coding pieces (`MAP.md` hints into repos, `map-check`, `/task`, `/bug`, `/research`) sit on top and only matter when the task is about code. A general question loads nothing extra.
-
-### Sorting what it learns
-
-Before anything is written down, it is sorted. Most things belong nowhere.
-
-| What it learned | Where it goes |
-|---|---|
-| Common knowledge | Nowhere: the model already knows it |
-| Anything grep, `ls` or a config file can tell you | Nowhere: look it up next time |
-| A fact about you | Your memory, or the workspace `AGENTS.md` |
-| A fact about this workspace that cost a search | `MAP.md`, one keyword line |
-| A rule for one repo | That repo's `AGENTS.md` |
-| A procedure that keeps repeating | A skill (offered, never written unasked) |
-| A one-off detail or progress | The session note, then the archive |
-
-### MAP.md: one line per keyword
+`me.md`:
 
 ```markdown
-<!-- brain: budget=80 stale_days=90 -->
+# Me
+- Name: Sam. Lives in Lisbon (UTC+0). Works as a nurse, night shifts.
+- Writes in English; reads Portuguese.
+- Prefers short answers, no bullet points unless asked.
+- Uses: Windows laptop, Outlook, Google Calendar.
+```
+
+`BRAIN.md`:
+
+```markdown
+<!-- brain: budget=100 stale_days=120 -->
 ## Keywords
-- **Rombel** (study group) — class group; a user group, not a node. → Tier, Credit. Trap: assign only via activation. see web:libs/study-group/ [2026-12-21]
-- **Tier** — package level; must share the invoice id with Rombel or the row drops. → Rombel, Renewal. see api:core/tier/ [2026-12-21]
+- **Mum** (Mom, mother) — prefers WhatsApp calls after 7 pm, not texts. → Family. [2026-12-21]
+- **Weekly report** — due Friday 5 pm to Dana; template in Docs. → Dana, Work. see ~/Documents/Templates/weekly.docx [2026-12-21]
+- **Dana** — manager; wants numbers first, then context. → Weekly report, Work. [2026-12-21]
+- **Screenshots** — saved to ~/Pictures/Shots, not the Desktop. see ~/Pictures/Shots [2026-12-21]
 ```
 
-- **Keywords are the links.** A line names other keywords after `→`. Grepping a keyword finds its own line and every line that mentions it, so the map works like a mind map with no graph database.
-- **`see <repo>:<path>`** points into a repo by folder name (`.` in a single-repo workspace). DB tables and endpoints are plain text and aren't checked.
-- **Budget.** The header sets a hard cap. Full means merge or drop, never grow.
-- **Date.** When the line was last confirmed.
+- **One line per keyword**, with aliases, what it means *for you*, linked keywords after `→`, an optional `see` (a path, link or app where the detail lives), and the date it was last confirmed.
+- **Keywords are the links.** Looking up "Dana" also finds "Weekly report", because that line mentions her. It works like a mind map, with nothing but text.
 
-### One task, start to finish
+---
+
+## How it learns
+
+### While you chat
+
+The agent sorts what comes up before writing anything:
+
+| What came up | What happens |
+|---|---|
+| Common knowledge | Nothing: the model already knows it |
+| Something easy to look up again (a web page, a file, the weather) | Nothing: it looks it up next time |
+| A one-off detail | Nothing |
+| A lasting fact about you (name, city, job, language) | `me.md` |
+| A preference ("always…", "I hate…", "keep it short") | `me.md`, or a line if it's specific |
+| A person, place, account, device or project in your life | A `BRAIN.md` line |
+| A correction ("no, I moved") | The old line is replaced right away |
+| Something that took real effort to find | A `BRAIN.md` line |
+| A request you keep repeating | It offers to make it a skill |
+
+- **When:** at the end of a reply, never in the middle of a task.
+- **How much:** at most two changes per conversation, updating an existing line before adding a new one.
+- **You see it:** one short line, like "Remembered: you prefer replies in Portuguese." Say "forget that" to undo it. Set `quiet: true` in `me.md` to hide routine notices, or `learning: off` to make it read-only.
+- **Never stored** unless you explicitly ask: passwords, codes, keys, card or account numbers, health, money or legal details, and private details about other people.
+
+### When it uses what it knows
+
+Before asking you about your world, the agent checks the brain. Old lines are treated as leads: if it can check one (the file is there, the calendar says so) it does, and if a line is old and matters, it confirms in passing ("You're still at Acme, right?"). If what it sees contradicts a line, it trusts what it sees and fixes the line.
+
+### Keeping it true
+
+`brain-check` reports problems and never edits anything:
 
 ```
-new task ──> past work first ──> work ──> /done ──> map-check
-             grep MAP + notes    notes     archive note,     flags moved paths,
-             (leads, verify)     only      record, ≤2 map    stale lines, budget;
-                                           lines             never rewrites
+MISSING  line 5    Weekly report: ~/Documents/Templates/weekly.docx does not exist
+STALE    line 5    Weekly report: last confirmed 2026-01-05 (350 days ago)
+NODATE   line 6    Trip: no [YYYY-MM-DD] date
+OVER     me.md has 17 lines (keep it near 15; it loads every time)
 ```
 
-- **Nothing is written to the map mid-task.** Writing notes while working pulls attention from the work, so consolidation happens once, at `/done`.
-- **Old notes are leads, not facts.** The agent verifies them against the code before relying on them, and says which note it used.
-- **The map can't bloat.** At most two lines per task, and the budget caps the total.
-
-### map-check
-
-```bash
-~/.claude/skills/brain/scripts/map-check            # from the workspace root
-~/.claude/skills/brain/scripts/map-check --fetch    # git fetch every repo first
-~/.claude/skills/brain/scripts/map-check --strict   # exit 1 on findings (CI, hooks)
-```
-
-- Finds repos by their `.git` directory and **skips worktrees** (a `.git` file), so feature checkouts aren't counted twice.
-- Checks each hint against the repo's **default branch** (`origin/HEAD`, falling back to `origin/main`, `origin/master`, `HEAD`), not your local branch.
-- Reports `MISSING`, `UNKNOWN` repo, `STALE`, `NODATE` and `OVER` budget. It only reports; `/done` (or you) decides what to change.
-- Plain bash; works with macOS bash 3.2 and GNU or BSD `date`.
-
-```
-MISSING  line 10   Ghost: api:old/path.go not on origin/main
-STALE    line 9    Tier: last confirmed 2026-01-02 (353 days ago)
-map-check: 4 keyword lines, budget 80, stale after 90 days
-repos: api(origin/main) web(origin/main)
-2 finding(s)
-```
+It checks that `see` paths still exist, flags lines past the stale limit, and warns when `BRAIN.md` or `me.md` grows past its size. The agent fixes what it finds at the next natural moment.
 
 ---
 
 ## Install
 
-### Option 1: as a Claude Code plugin
+### As a Claude Code plugin
 
 ```
 /plugin marketplace add abbymakarim/personal-assistant
 /plugin install brain@abbymakarim
 ```
 
-Plugin skills are namespaced, so the commands become `/brain:brain-init`, `/brain:done`, `/brain:task`, `/brain:bug`, `/brain:research`. With a plugin install, map-check lives inside the plugin folder; ask the agent to run the `brain` skill's `scripts/map-check`.
+Plugin skills are namespaced: `/brain:brain-setup`, `/brain:done`, `/brain:task`, `/brain:research`.
 
-### Option 2: with the install script
+### With the install script
 
 ```bash
 git clone https://github.com/abbymakarim/personal-assistant.git
 cd personal-assistant
-./install.sh              # into ~/.claude/skills (all workspaces)
-./install.sh --project    # into ./.claude/skills (run it from your workspace)
-./install.sh --force      # replace an older install
+./install.sh            # into ~/.claude/skills
+./install.sh --force    # replace an older install
 ```
 
-Commands are then `/brain-init`, `/done`, `/task`, `/bug`, `/research`.
+Commands are then `/brain-setup`, `/done`, `/task`, `/research`.
 
-### Option 3: by hand
+### Then, once
 
-Copy the folders in `skills/` into `~/.claude/skills/` (or your workspace's `.claude/skills/`) and make `skills/brain/scripts/map-check` executable.
+Run `/brain-setup`. It creates `~/.brain`, asks three optional questions (what to call you and where you are, how you like answers, which apps you use), and adds a few lines to `~/.claude/CLAUDE.md` so every conversation can use the brain. Skip the questions if you like: it will learn as you go.
 
 ### Other agents
 
-The skills are plain markdown, and the workspace side is just `AGENTS.md`, `MAP.md`, `notes/` and `done-sessions/`. Any agent that reads `AGENTS.md` follows the snippet. Whether it can load `SKILL.md` files as skills depends on the agent; if it can't, point it at `skills/brain/SKILL.md` from your `AGENTS.md`.
+Everything is plain markdown and one bash script. For an agent that doesn't load skills, add the lines in `skills/brain-setup/templates/snippet.md` to whatever file it always reads (often `AGENTS.md`), with "Read ~/.brain/me.md at the start of each conversation" in place of the import line, and point it at `skills/brain/SKILL.md` for the full rules. The agent needs file access for the brain to work.
 
 ---
 
 ## Use
 
-1. **Set up a workspace.** Open Claude Code in the folder that holds your repo(s) and run `/brain-init`. It lists the repos it finds, creates `MAP.md` (keywords empty), `notes/`, `done-sessions/`, and adds about 8 lines to `AGENTS.md` (plus `@AGENTS.md` in `CLAUDE.md`).
-2. **Work normally.** Start structured work with `/task`, `/bug` or `/research` if you like; they ask for what's missing once, then go. The agent greps the map and notes first.
-3. **Finish with `/done`.** The note is archived, a record is written, at most two map lines are added or merged, and map-check runs.
+Just use your agent. A few things you can say:
 
-On a fresh machine the map is empty. It fills only from real work, one `/done` at a time.
+- "Remember that I'm vegetarian." / "Forget my old address."
+- "What do you remember about me?" / "What do you know about Dana?"
+- "Pause learning." / "Start learning again."
 
-### What stays loaded
+And four commands:
 
-Only the snippet in `AGENTS.md`, about 8 lines. The skills load when they're used, and `MAP.md` is read on demand, never injected into every prompt.
-
-### Settings
-
-In the first line of `MAP.md`:
-
-```
-<!-- brain: budget=80 stale_days=90 -->
-```
+| Command | For |
+|---|---|
+| `/brain-setup` | Create the brain, once |
+| `/task` | Anything with several steps: sort an inbox, plan a trip, fix something on the computer. Gets the goal and "done when" clear in one round of questions. |
+| `/research` | A question with a decision behind it: what to buy, where to go, which option to choose. Sources, depth and a stop rule, then an answer that marks what's confirmed. |
+| `/done` | Wrap up longer work: closes the note, writes a short journal record, updates the brain, runs `brain-check`. |
 
 ---
 
-## Adding a domain
+## Packs
 
-The core stays general. When another kind of task keeps repeating (scheduling, research, ops), give it its own pack with the same shape: its skills, its facts, its checks. Don't add one before the tasks repeat.
+The core is general. A pack adds rules for one kind of work, and loads only when a task needs it.
+
+**coding** (included): a project-level `BRAIN.md` for a repo or a folder of repos, with `see <repo>:<path>` hints that `brain-check` verifies against each repo's default branch (skipping worktrees), plus `/coding setup` and a `/coding bug` intake. Repo conventions stay in each repo's own `AGENTS.md`.
+
+Add a new pack only when the same kind of task keeps coming back. Give it the same shape: its rules, its facts, its checks.
+
+---
+
+## Settings
+
+- `BRAIN.md` first line: `<!-- brain: budget=100 stale_days=120 -->`
+- `me.md`: `quiet: true|false`, `learning: on|off`
 
 ## Layout
 
 ```
 .claude-plugin/        plugin.json, marketplace.json
 skills/
-  brain/               the rules (SKILL.md) and scripts/map-check
-  brain-init/          workspace setup and templates/ (MAP.md, AGENTS snippet)
-  done/                close a task and consolidate memory
-  task/ bug/ research/ one-round intake templates
+  brain/               the rules, and scripts/brain-check
+  brain-setup/         setup, and templates/ (me.md, BRAIN.md, snippet.md)
+  done/                wrap up longer work
+  task/                multi-step requests
+  research/            scoped research
+  coding/              the coding pack
 install.sh
 ```
 
 ## Design notes
 
-- Store only what a grep can't tell you. Derivable facts go stale; the code doesn't.
-- One writer moment (`/done`) instead of continuous note-taking.
-- Facts are true until replaced: replace the line, don't keep both versions.
-- Old memory is a lead, verified before it's trusted.
-- Checks are deterministic scripts; the model decides what to change.
+- Store only what can't be looked up again. Derived facts go stale; the source doesn't.
+- One line per thing, replaced when it changes. Never two versions.
+- A hard size limit. Full means merge or drop.
+- Learn at the end of a reply, never mid-task, at most two changes a conversation, always said out loud.
+- Old memory is a lead, confirmed before it's trusted.
+- Checks are a plain script; the agent decides what to change.

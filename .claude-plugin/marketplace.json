@@ -1,11 +1,13 @@
 {
   "name": "abbymakarim",
-  "owner": { "name": "abbymakarim" },
+  "owner": {
+    "name": "abbymakarim"
+  },
   "plugins": [
     {
       "name": "brain",
       "source": "./",
-      "description": "A small, self-maintaining memory for coding agents."
+      "description": "A small personal memory for AI agents that learns from everyday chat and work."
     }
   ]
 }

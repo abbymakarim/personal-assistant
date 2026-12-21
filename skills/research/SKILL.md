@@ -1,35 +1,33 @@
 ---
 name: research
-description: Intake and run a research question with a fixed template (question, decision it feeds, sources, depth, stop rule), asking for missing fields once, then reporting an answer with verified vs inferred evidence. Use when the user types /research.
+description: Research a question with a clear scope — what to decide, which sources, how deep, when to stop — asking for missing pieces once, then answering with what's confirmed vs inferred. Works for anything: a purchase, a trip, a health or money question to understand, a technical choice. Use when the user types /research.
 disable-model-invocation: true
 ---
 
 # Research
 
-## 1. Intake (one round, then go)
+## 1. Scope (one round, then go)
 
-| Field | Needed for | If missing |
+| Field | Why | If missing |
 |---|---|---|
-| Question, in one sentence | Focus | **Ask** |
-| The decision it feeds | How much certainty is enough | **Ask** |
-| Sources: code, data, docs, web | Boundaries | Default: code and docs |
-| Depth: quick best guess / thorough | Budget | Default: quick (about 15 searches) |
-| Known or ruled out | Not rediscovering it | Treat as unknown |
-| Output: one line, a table, a write-up | Format | Default: short answer with evidence |
-| Stop when | An end point | Default: answered with evidence, or 3 dead ends |
+| The question, in one sentence | Focus | **Ask** |
+| What it's for: the decision it helps make | How sure the answer needs to be | **Ask** |
+| Sources: web, your files, your apps, a specific site | Boundaries | Default: the web and anything you pointed at |
+| Depth: a quick best guess, or thorough | Effort | Default: quick |
+| Already known or ruled out | Not repeating it | Treat as unknown |
+| Format: one line, a table, a write-up | Shape of the answer | Default: short answer with sources |
 
-Ask for every missing **Ask** field in one message, then state the question and the stop rule in one line and start.
+Check the brain first (the `brain` skill): past notes or preferences (budget, brands they avoid) may already answer part of it. Ask for missing **Ask** fields in one message, then go.
 
 ## 2. Investigate
 
-1. Past work first (the `brain` skill): earlier notes often hold half the answer.
-2. Resolve names via `MAP.md`.
-3. Keep a running list: claim → source → verified or inferred.
-4. At the budget or the stop rule, stop and report; don't widen silently.
+- Keep a running list: claim → source → confirmed or inferred.
+- Prefer original sources. Note when sources disagree.
+- At the effort limit, stop and report what you have; don't widen silently.
+- Long research gets a note in `~/.brain/notes/`.
 
-## 3. Report
+## 3. Answer
 
-- The answer first, then the evidence (`file:line`, query, link).
-- Verified and inferred, marked; negative findings bounded to what was searched.
-- Open questions that would change the decision.
-- Suggest `/done`; it will offer a map line for any term you had to find.
+- The answer first, then the evidence with sources.
+- Mark what's confirmed and what's inferred, and what would change the answer.
+- If the research revealed a lasting preference or fact about the user (a budget, a constraint), it may be worth one brain line (the `brain` skill decides).

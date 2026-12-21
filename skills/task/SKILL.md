@@ -1,33 +1,29 @@
 ---
 name: task
-description: Intake a new feature or change request with a fixed template (goal, done-when, where, out of scope, constraints, reference), asking for missing fields once before starting. Use when the user types /task.
+description: Take on a request that has several steps — sorting an inbox, planning a trip, fixing something on the computer, organizing files, building something — by getting the goal and "done when" clear in one round of questions, then doing it and keeping a note if it may need resuming. Use when the user types /task.
 disable-model-invocation: true
 ---
 
 # Task
 
-## 1. Intake (one round, then go)
+## 1. Get it clear (one round, then go)
 
-| Field | Needed for | If missing |
+| Field | Why | If missing |
 |---|---|---|
-| Goal: what someone can do afterwards | Direction | **Ask** |
-| Why / who asked | Judging trade-offs | Treat as unknown |
-| Where: repo, app, page, service | Where to change | Ask; check `MAP.md` first |
-| Done when: concrete, checkable criteria | Verifying the result | **Ask** |
-| Out of scope | Preventing scope creep | Ask |
-| Constraints: decided approach, deadline, flags | Not re-opening decisions | Treat as none |
-| Reference: a similar feature, PR or design | Copying conventions | Ask; it saves the most time |
+| Goal: what should be true afterwards | Direction | **Ask** |
+| Done when: how we'll know it worked | Knowing when to stop | **Ask** |
+| Where: which app, folder, account, device | Where to act | Check the brain first, then ask |
+| Limits: budget, deadline, things not to touch | Not overstepping | Treat as none |
+| An example of what good looks like | Matching their taste | Ask; it saves the most time |
 
-Ask for every missing **Ask** field in one message. Skip intake for a trivial change. Then state your understanding and the change boundary (files in, files out) in a few lines, and start.
+Check the brain before asking (the `brain` skill): the answer may already be there. Ask for every missing **Ask** field in one message. Skip this for a quick request.
 
-## 2. Do
+## 2. Do it
 
-1. Past work first (the `brain` skill).
-2. Read the target's default branch, not only the local checkout. Read the repo's `AGENTS.md` if it has one.
-3. Implement the smallest change that meets "done when". Run the repo's lint and tests.
+- Anything that can't be undone or reaches other people (sending, deleting, paying, booking, posting) needs the user's yes for that exact step.
+- Longer work gets a note in `~/.brain/notes/` so it can be picked up later.
+- For code, the `coding` skill adds its own rules.
 
 ## 3. Report
 
-- What changed (files), how each "done when" item was verified (command and result), and what's not done.
-- Follow-ups found along the way, listed separately and not acted on.
-- Suggest `/done` when the task is finished.
+What was done, how you checked it worked, and what's left. Suggest `/done` for longer work.

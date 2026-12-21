@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# brain-check: report problems in a brain. Never edits anything.
+#
+# Usage: brain-check [--fetch] [--strict] [path/to/BRAIN.md]
+#   default: ./BRAIN.md if present, else ~/.brain/BRAIN.md
+#   --fetch   git fetch each repo first (coding projects; needs network)
+#   --strict  exit 1 when anything is flagged
+#
+# Checks each keyword line's `see` hint:
+#   see ~/path or /path      -> the file or folder exists
+#   see <repo>:<path>        -> the path exists on that repo's default branch
+#   see https://… / app name -> not checked
+# Also: lines older than stale_days, lines without a [YYYY-MM-DD] date,
+# keyword count against the budget, and me.md longer than 15 lines.
+# Paths with spaces are not checked. Works with macOS bash 3.2.
+
+fetch=0
+strict=0
+map=""
+for arg in "$@"; do
+  case "$arg" in
+    --fetch) fetch=1 ;;
+    --strict) strict=1 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    *) map="$arg" ;;
+  esac
+done
+if [ -z "$map" ]; then
+  if [ -f ./BRAIN.md ]; then map=./BRAIN.md; else map="$HOME/.brain/BRAIN.md"; fi
+fi
+if [ ! -f "$map" ]; then
+  echo "brain-check: no brain at $map (run /brain-setup first)" >&2
+  exit 2
+fi
+root=$(cd "$(dirname "$map")" && pwd)
+
+# --- settings from the header: <!-- brain: budget=100 stale_days=120 -->
+header=$(grep -m1 -oE '<!-- *brain:[^>]*-->' "$map")
+budget=$(printf '%s' "$header" | grep -oE 'budget=[0-9]+' | cut -d= -f2)
+stale_days=$(printf '%s' "$header" | grep -oE 'stale_days=[0-9]+' | cut -d= -f2)
+[ -n "$budget" ] || budget=100
+[ -n "$stale_days" ] || stale_days=120
+
+# --- repos (only used by <repo>:<path> hints): a .git directory is a repo,
+#     a .git file is a worktree and is skipped
+repo_names=()
+repo_dirs=()
+repo_refs=()
+while IFS= read -r gitdir; do
+  dir=$(dirname "$gitdir")
+  if [ "$dir" = "$root" ]; then name="."; else name=${dir#"$root"/}; fi
+  [ "$fetch" -eq 1 ] && git -C "$dir" fetch --quiet origin 2>/dev/null
+  ref=$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+  if [ -z "$ref" ]; then
+    for cand in origin/main origin/master HEAD; do
+      if git -C "$dir" rev-parse --verify --quiet "$cand" >/dev/null 2>&1; then ref=$cand; break; fi
+    done
+  fi
+  repo_names+=("$name")
+  repo_dirs+=("$dir")
+  repo_refs+=("$ref")
+done < <(find "$root" -maxdepth 3 \( -name node_modules -o -name vendor -o -name .venv \) -prune -o -name .git -type d -print 2>/dev/null | sort)
+
+find_repo() {
+  local i
+  for i in "${!repo_names[@]}"; do
+    if [ "${repo_names[$i]}" = "$1" ]; then r_dir=${repo_dirs[$i]}; r_ref=${repo_refs[$i]}; return 0; fi
+  done
+  return 1
+}
+
+# --- dates (GNU or BSD date)
+to_epoch() {
+  if date -j -f %Y-%m-%d "$1" +%s >/dev/null 2>&1; then date -j -f %Y-%m-%d "$1" +%s
+  else date -d "$1" +%s 2>/dev/null; fi
+}
+now=$(to_epoch "$(date +%Y-%m-%d)")
+
+findings=0
+report() { findings=$((findings + 1)); printf '%-8s line %-4s %s\n' "$1" "$2" "$3"; }
+
+# --- keyword lines: every "- " line under "## Keywords"
+count=0
+in_kw=0
+lineno=0
+while IFS= read -r line || [ -n "$line" ]; do
+  lineno=$((lineno + 1))
+  case "$line" in
+    "## Keywords"*) in_kw=1; continue ;;
+    "## "*) in_kw=0; continue ;;
+  esac
+  [ "$in_kw" -eq 1 ] || continue
+  case "$line" in "- "*) ;; *) continue ;; esac
+  count=$((count + 1))
+  key=$(printf '%s' "$line" | sed -E 's/^- \*\*([^*]+)\*\*.*/\1/; t; s/^- ([^ ]+).*/\1/')
+
+  for hint in $(printf '%s' "$line" | grep -oE 'see [^ ]+' | sed 's/^see //'); do
+    hint=$(printf '%s' "$hint" | sed -E 's/[.,;)`]+$//')
+    case "$hint" in
+      http://*|https://*) continue ;;
+      "~"/*|/*)
+        p="$hint"
+        case "$p" in "~"/*) p="$HOME/${p#\~/}" ;; esac
+        [ -e "$p" ] || report MISSING "$lineno" "$key: $hint does not exist"
+        ;;
+      *:*)
+        repo=${hint%%:*}
+        path=${hint#*:}
+        path=${path%/}
+        [ -n "$path" ] || continue           # "Notion:" style app names
+        if ! find_repo "$repo"; then
+          report UNKNOWN "$lineno" "$key: no repo '$repo' next to this BRAIN.md"
+        elif [ -z "$r_ref" ]; then
+          report NOREF "$lineno" "$key: '$repo' has no default branch to check against"
+        elif ! git -C "$r_dir" cat-file -e "$r_ref:$path" 2>/dev/null; then
+          report MISSING "$lineno" "$key: $repo:$path not on $r_ref"
+        fi
+        ;;
+    esac
+  done
+
+  d=$(printf '%s' "$line" | grep -oE '\[[0-9]{4}-[0-9]{2}-[0-9]{2}\]' | tail -1 | tr -d '[]')
+  if [ -z "$d" ]; then
+    report NODATE "$lineno" "$key: no [YYYY-MM-DD] date"
+  else
+    then_s=$(to_epoch "$d")
+    if [ -n "$then_s" ] && [ -n "$now" ]; then
+      age=$(( (now - then_s) / 86400 ))
+      [ "$age" -gt "$stale_days" ] && report STALE "$lineno" "$key: last confirmed $d ($age days ago)"
+    fi
+  fi
+done < "$map"
+
+# --- summary
+echo "brain-check: $map"
+echo "$count keyword lines, budget $budget, stale after $stale_days days"
+if [ "${#repo_names[@]}" -gt 0 ]; then
+  desc=""
+  for i in "${!repo_names[@]}"; do desc="$desc ${repo_names[$i]}(${repo_refs[$i]:-none})"; done
+  echo "repos:$desc"
+fi
+if [ "$count" -gt "$budget" ]; then
+  findings=$((findings + 1))
+  echo "OVER     budget by $((count - budget)) lines: merge or drop some"
+fi
+me="$root/me.md"
+if [ -f "$me" ]; then
+  me_lines=$(grep -cvE '^\s*$|^#|^<!--' "$me")
+  if [ "$me_lines" -gt 15 ]; then
+    findings=$((findings + 1))
+    echo "OVER     me.md has $me_lines lines (keep it near 15; it loads every time)"
+  fi
+fi
+if [ "$findings" -eq 0 ]; then echo "all clear"; else echo "$findings finding(s)"; fi
+
+[ "$strict" -eq 1 ] && [ "$findings" -gt 0 ] && exit 1
+exit 0

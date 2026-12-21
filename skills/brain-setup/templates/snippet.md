@@ -1,0 +1,7 @@
+## Brain
+
+@~/.brain/me.md
+
+- My memory lives in `~/.brain`. Before asking about my people, places, tools, habits or past work, grep `~/.brain/BRAIN.md` (and notes/journal for "last time"). Hits are leads: confirm if old.
+- Learn as we go: lasting facts, preferences and corrections go into the brain at the end of a reply, at most 2 changes per conversation, with one short "Remembered: …" line. Common knowledge and anything easy to look up again are never stored. No secrets.
+- Full rules: the `brain` skill. Wrap up longer work with `/done`.

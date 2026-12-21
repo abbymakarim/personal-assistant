@@ -5,7 +5,7 @@
 #   ./install.sh --project  -> ./.claude/skills/   (only the current folder)
 #   add --force to replace skills that are already installed
 #
-# Then open Claude Code in your workspace and run /brain-init.
+# Then start Claude Code anywhere and run /brain-setup.
 
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -31,6 +31,6 @@ for skill in "$here"/skills/*/; do
   cp -R "$skill" "$dest/$name"
   echo "install  $name -> $dest/$name"
 done
-chmod +x "$dest/brain/scripts/map-check" 2>/dev/null || true
+chmod +x "$dest/brain/scripts/brain-check" 2>/dev/null || true
 echo
-echo "Done. In your workspace, start Claude Code and run /brain-init."
+echo "Done. Start Claude Code anywhere and run /brain-setup."
