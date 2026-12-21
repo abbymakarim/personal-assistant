@@ -1,10 +1,10 @@
 # personal-assistant: a brain for your AI agent
 
-A small personal memory that learns from ordinary use. You chat, ask for things and get work done; the agent quietly picks up who you are, the people and places in your life, the tools you use and how you like things done. Nobody has to fill it in.
+A small personal memory that learns from ordinary use. You chat and ask for things; the agent quietly picks up who you are, the people and places in your life, the tools you use and how you like things done. When the same kind of request keeps coming back, it writes itself a skill for it. Nobody fills anything in, and there are no commands to learn.
 
 It stays small on purpose. Most memory setups fail by writing too much: every conversation adds notes, old facts sit next to new ones, and the agent reads a diary instead of helping. This brain stores only what can't be looked up again, keeps one line per thing, replaces a line when it changes, and has a hard size limit.
 
-It works for everyday things: email, your calendar, your computer, research, plans. Code projects have their own companion pack (see [Coding](#coding)).
+It's for everyday things: email, your calendar, your computer, research, plans. Code projects have their own companion pack (see [Coding](#coding)).
 
 ---
 
@@ -13,9 +13,9 @@ It works for everyday things: email, your calendar, your computer, research, pla
 ```
 ~/.brain/
   me.md        who you are, in about 15 lines (loaded into every conversation)
-  BRAIN.md     one line per keyword: people, places, tools, habits, projects
-  notes/       progress on longer work, so it can be picked up later
-  journal/     a short record of each finished piece of work
+  BRAIN.md     Keywords   people, places, tools, habits, projects
+               Recurring  kinds of request seen more than once
+               Skills     skills the brain wrote for itself
 ```
 
 `me.md`:
@@ -31,15 +31,20 @@ It works for everyday things: email, your calendar, your computer, research, pla
 `BRAIN.md`:
 
 ```markdown
-<!-- brain: budget=100 stale_days=120 -->
+<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->
 ## Keywords
 - **Mum** (Mom, mother) — prefers WhatsApp calls after 7 pm, not texts. → Family. [2026-12-21]
 - **Weekly report** — due Friday 5 pm to Dana; template in Docs. → Dana, Work. see ~/Documents/Templates/weekly.docx [2026-12-21]
 - **Dana** — manager; wants numbers first, then context. → Weekly report, Work. [2026-12-21]
-- **Screenshots** — saved to ~/Pictures/Shots, not the Desktop. see ~/Pictures/Shots [2026-12-21]
+
+## Recurring
+- **Cheap flights** — find flights under a budget, cheapest first, no red-eyes. 2× [2026-12-20]
+
+## Skills
+- `weekly-report-draft` — drafts Friday's report for Dana from the week's numbers. [2026-12-21]
 ```
 
-- **One line per keyword**, with aliases, what it means *for you*, linked keywords after `→`, an optional `see` (a path, link or app where the detail lives), and the date it was last confirmed.
+- **One line per keyword**: aliases, what it means *for you*, linked keywords after `→`, an optional `see` (a path, link or app where the detail lives), and the date it was last confirmed.
 - **Keywords are the links.** Looking up "Dana" also finds "Weekly report", because that line mentions her. It works like a mind map, with nothing but text.
 
 ---
@@ -55,17 +60,26 @@ The agent sorts what comes up before writing anything:
 | Common knowledge | Nothing: the model already knows it |
 | Something easy to look up again (a web page, a file, the weather) | Nothing: it looks it up next time |
 | A one-off detail | Nothing |
-| A lasting fact about you (name, city, job, language) | `me.md` |
-| A preference ("always…", "I hate…", "keep it short") | `me.md`, or a line if it's specific |
-| A person, place, account, device or project in your life | A `BRAIN.md` line |
+| A lasting fact about you, or a preference for almost everything | `me.md` |
+| A person, place, account, device or project in your life | A Keywords line |
 | A correction ("no, I moved") | The old line is replaced right away |
-| Something that took real effort to find | A `BRAIN.md` line |
-| A request you keep repeating | It offers to make it a skill |
+| A kind of request it has done for you before | A Recurring line, with a count |
 
 - **When:** at the end of a reply, never in the middle of a task.
-- **How much:** at most two changes per conversation, updating an existing line before adding a new one.
-- **You see it:** one short line, like "Remembered: you prefer replies in Portuguese." Say "forget that" to undo it. Set `quiet: true` in `me.md` to hide routine notices, or `learning: off` to make it read-only.
+- **How much:** at most two changes per conversation, updating a line before adding one.
+- **You see it:** one short line, like "Remembered: you prefer replies in Portuguese." Say "forget that" to undo it.
 - **Never stored** unless you explicitly ask: passwords, codes, keys, card or account numbers, health, money or legal details, and private details about other people.
+
+### Recurring requests become skills
+
+When the same kind of request comes back a **third** time (drafting the weekly report, finding cheap flights, cleaning up Downloads), the brain writes a skill for it:
+
+- a short `SKILL.md` in your skills folder, with the goal, the steps generalised from the times it did it, and your preferences for it;
+- a description in your own words, so the skill is picked up the next time you ask;
+- anything that sends, posts, pays, books or deletes always asks you first, every time;
+- one line to tell you: "I've made a skill for weekly report drafts; say 'remove it' if you don't want it."
+
+It improves the skill when you correct how it's done, and asks whether to keep one you haven't used in a while. At most one new skill per conversation, and never for something you only asked about in a single sitting.
 
 ### When it uses what it knows
 
@@ -76,13 +90,13 @@ Before asking you about your world, the agent checks the brain. Old lines are tr
 `brain-check` reports problems and never edits anything:
 
 ```
-MISSING  line 5    Weekly report: ~/Documents/Templates/weekly.docx does not exist
-STALE    line 5    Weekly report: last confirmed 2026-01-05 (350 days ago)
-NODATE   line 6    Trip: no [YYYY-MM-DD] date
-OVER     me.md has 17 lines (keep it near 15; it loads every time)
+MISSING  line 5    Old template: ~/Documents/old.docx does not exist
+STALE    line 8    Old habit: hasn't come back in 354 days; drop it
+MISSING  line 11   skill ghost-skill: no ~/.claude/skills/ghost-skill/SKILL.md
+UNUSED   line 12   skill flight-search: not used in 354 days; ask whether to keep it
 ```
 
-It checks that `see` paths still exist, flags lines past the stale limit, and warns when `BRAIN.md` or `me.md` grows past its size. The agent fixes what it finds at the next natural moment.
+It checks that `see` paths still exist, flags stale or undated lines, skills that were deleted or haven't been used, and warns when the keywords or `me.md` grow past their size. The agent fixes what it finds at the next natural moment.
 
 ---
 
@@ -95,8 +109,6 @@ It checks that `see` paths still exist, flags lines past the stale limit, and wa
 /plugin install brain@personal-assistant
 ```
 
-Plugin skills are namespaced: `/brain:brain-setup`, `/brain:done`, `/brain:task`, `/brain:research`.
-
 ### With the install script
 
 ```bash
@@ -106,47 +118,35 @@ cd personal-assistant
 ./install.sh --force    # replace an older install
 ```
 
-Commands are then `/brain-setup`, `/done`, `/task`, `/research`.
-
 ### Then, once
 
-Run `/brain-setup`. It creates `~/.brain`, fills in only what's already clear from the conversation (the language you write in, your timezone), and adds a few lines to `~/.claude/CLAUDE.md` so every conversation can use the brain. It asks you nothing: the rest is learned as you go.
+Run `/brain-setup` (`/brain:brain-setup` with the plugin). It creates `~/.brain`, fills in only what's already clear from the conversation (the language you write in, your timezone), and adds a few lines to `~/.claude/CLAUDE.md` so every conversation can use the brain. It asks you nothing: the rest is learned as you go.
 
 ### Other agents
 
-Everything is plain markdown and one bash script. For an agent that doesn't load skills, add the lines in `skills/brain-setup/templates/snippet.md` to whatever file it always reads (often `AGENTS.md`), with "Read ~/.brain/me.md at the start of each conversation" in place of the import line, and point it at `skills/brain/SKILL.md` for the full rules. The agent needs file access for the brain to work.
+Everything is plain markdown and one bash script. For an agent that doesn't load skills, add the lines in `skills/brain-setup/templates/snippet.md` to whatever file it always reads (often `AGENTS.md`), with "Read ~/.brain/me.md at the start of each conversation" in place of the import line, point it at `skills/brain/SKILL.md` for the full rules, and set `skills_dir` in the `BRAIN.md` header to where that agent loads skills from. The agent needs file access for the brain to work.
 
 ---
 
 ## Use
 
-Just use your agent. A few things you can say:
+Just use your agent. Things you can say:
 
 - "Remember that I'm vegetarian." / "Forget my old address."
 - "What do you remember about me?" / "What do you know about Dana?"
+- "What skills have you made?" / "Remove the flight skill."
 - "Pause learning." / "Start learning again."
-
-And four commands:
-
-| Command | For |
-|---|---|
-| `/brain-setup` | Create the brain, once |
-| `/task` | Anything with several steps: sort an inbox, plan a trip, fix something on the computer. Gets the goal and "done when" clear in one round of questions. |
-| `/research` | A question with a decision behind it: what to buy, where to go, which option to choose. Sources, depth and a stop rule, then an answer that marks what's confirmed. |
-| `/done` | Wrap up longer work: closes the note, writes a short journal record, updates the brain, runs `brain-check`. |
 
 ---
 
 ## Coding
 
-This brain is about you, not your codebases. For code projects, install the companion pack [coding-assistant](https://github.com/abbymakarim/coding-assitant): it keeps a project `MAP.md` checked against each repo's default branch, with its own task, bug and research commands. The two work alone or together, and never share files.
-
----
+This brain is about you, not your codebases. For code projects, install the companion pack [coding-assistant](https://github.com/abbymakarim/coding-assitant): a project `MAP.md` and `GLOSSARY.md`, checked against each repo's default branch. The two work alone or together, and never share files.
 
 ## Settings
 
-- `BRAIN.md` first line: `<!-- brain: budget=100 stale_days=120 -->`
-- `me.md`: `quiet: true|false`, `learning: on|off`
+- `BRAIN.md` first line: `<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->`
+- `me.md`: `quiet: true|false` (hide routine "Remembered" notices), `learning: on|off`
 
 ## Layout
 
@@ -154,10 +154,7 @@ This brain is about you, not your codebases. For code projects, install the comp
 .claude-plugin/        plugin.json, marketplace.json
 skills/
   brain/               the rules, and scripts/brain-check
-  brain-setup/         setup, and templates/ (me.md, BRAIN.md, snippet.md)
-  done/                wrap up longer work
-  task/                multi-step requests
-  research/            scoped research
+  brain-setup/         one-time setup, and templates/ (me.md, BRAIN.md, snippet.md)
 install.sh
 ```
 
@@ -167,5 +164,6 @@ install.sh
 - One line per thing, replaced when it changes. Never two versions.
 - A hard size limit. Full means merge or drop.
 - Learn at the end of a reply, never mid-task, at most two changes a conversation, always said out loud.
+- Repetition, not guessing, decides when a skill is worth writing.
 - Old memory is a lead, confirmed before it's trusted.
 - Checks are a plain script; the agent decides what to change.
