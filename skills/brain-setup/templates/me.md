@@ -4,5 +4,4 @@
 - Location / timezone:
 - Language and answer style:
 - Main apps:
-quiet: false
 learning: on
