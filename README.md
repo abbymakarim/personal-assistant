@@ -110,7 +110,7 @@ Commands are then `/brain-setup`, `/done`, `/task`, `/research`.
 
 ### Then, once
 
-Run `/brain-setup`. It creates `~/.brain`, asks three optional questions (what to call you and where you are, how you like answers, which apps you use), and adds a few lines to `~/.claude/CLAUDE.md` so every conversation can use the brain. Skip the questions if you like: it will learn as you go.
+Run `/brain-setup`. It creates `~/.brain`, fills in only what's already clear from the conversation (the language you write in, your timezone), and adds a few lines to `~/.claude/CLAUDE.md` so every conversation can use the brain. It asks you nothing: the rest is learned as you go.
 
 ### Other agents
 
