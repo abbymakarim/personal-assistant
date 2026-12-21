@@ -56,6 +56,14 @@ age_of() { # prints days since the line's last [YYYY-MM-DD], or nothing
   [ -n "$t" ] && [ -n "$now" ] && echo $(( (now - t) / 86400 ))
 }
 
+label_of() { # **Term**, else the first `code` span, else the first word (no sed branches: BSD sed)
+  local l
+  l=$(printf '%s' "$1" | sed -nE 's/^- \*\*([^*]+)\*\*.*/\1/p')
+  [ -n "$l" ] || l=$(printf '%s' "$1" | sed -nE 's/^- `([^`]+)`.*/\1/p')
+  [ -n "$l" ] || l=$(printf '%s' "$1" | sed -nE 's/^- ([^ ]+).*/\1/p')
+  printf '%s' "$l"
+}
+
 kw=0; rec=0; sk=0
 section=""
 lineno=0
@@ -63,7 +71,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   lineno=$((lineno + 1))
   case "$line" in "## "*) section=$line; continue ;; esac
   case "$line" in "- "*) ;; *) continue ;; esac
-  label=$(printf '%s' "$line" | sed -E 's/^- \*\*([^*]+)\*\*.*/\1/; t; s/^- `([^`]+)`.*/\1/; t; s/^- ([^ ]+).*/\1/')
+  label=$(label_of "$line")
   age=$(age_of "$line")
 
   case "$section" in
@@ -109,7 +117,7 @@ if [ "$rec" -gt 20 ]; then
 fi
 me="$root/me.md"
 if [ -f "$me" ]; then
-  me_lines=$(grep -cvE '^\s*$|^#|^<!--' "$me")
+  me_lines=$(grep -cvE '^[[:space:]]*$|^#|^<!--' "$me")
   if [ "$me_lines" -gt 15 ]; then
     findings=$((findings + 1)); echo "OVER     me.md has $me_lines lines (keep it near 15; it loads every time)"
   fi

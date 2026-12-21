@@ -42,10 +42,10 @@ Sort what you notice before writing anything. Most things belong nowhere.
 | A person, place, account, device, project or term in their world | A **Keywords** line |
 | Something that took real effort to find and will matter again | A **Keywords** line |
 | A correction ("no, I moved") | Replace the old line right away |
-| A kind of request you've now done before | A **Recurring** line (section 5) |
+| A request of a kind that could come back (a chore, a routine, a "find me…") | A **Recurring** line from the first time (section 5) |
 
 **When:** at the end of a reply, never in the middle of a task.
-**How much:** at most two changes per conversation, unless the user asks you to remember more. Update a line before adding one.
+**How much:** at most two changes per conversation, unless the user asks you to remember more. Update a line before adding one. Recurring counts (section 5) don't count toward the two.
 **Say it:** one short line, e.g. "Remembered: you prefer replies in Portuguese." The user can say "forget that". If `me.md` says `quiet: true`, don't announce routine updates. If it says `learning: off`, only read.
 **Never store** passwords, codes, keys, card or account numbers, or health, money or legal details, unless the user explicitly asks you to remember that specific thing. Of other people, keep only what the user needs (a name, a relationship, how to reach them).
 
@@ -84,14 +84,19 @@ learning: on
 
 The brain notices when the same *kind* of request comes back, and turns it into a skill so the next time is faster and done the user's way.
 
-**Noticing.** After finishing a request, ask: have I done this kind of thing for this user before? Same goal, same shape, maybe different details ("draft the weekly report", "find a cheap flight to Porto", "clean up my Downloads folder"). If so, add or update a **Recurring** line:
+**Noticing.** Each conversation starts fresh, so repetition can only be seen if the first time was written down. After finishing a request, ask: is this a *kind* of task that could come back, with the same goal and shape but different details? ("draft the weekly report", "find a cheap flight to Porto", "clean up my Downloads folder"). A plain question, a one-off fact or chit-chat is not.
+
+- Grep **Recurring** and **Skills** for it, by its name and the user's words for it.
+- A matching skill exists → use it, and update its date.
+- A matching Recurring line exists → raise its count and refresh its date.
+- Neither → add a Recurring line at `1×`, even the very first time.
 
 ```markdown
 ## Recurring
-- **Weekly report draft** — pull the week's numbers, write it Dana's way, save as a Docs draft. 2× [2026-12-21]
+- **Weekly report draft** (weekly update, Friday report) — pull the week's numbers, write it Dana's way, save as a Docs draft. 2× [2026-12-21]
 ```
 
-The count goes up each time. A Recurring line counts as one of the two changes per conversation.
+Give the line the words the user used, as aliases, so a differently worded request still matches next time. Recurring updates don't count toward the two changes per conversation, and aren't announced until a skill is made. A line that doesn't come back within the stale limit is dropped, so one-offs don't pile up.
 
 **Writing the skill.** On the **third** time (or sooner if the user says "you always do this"), write a skill:
 
@@ -122,7 +127,12 @@ The count goes up each time. A Recurring line counts as one of the two changes p
 
 ## 7. Forget and show
 
-- "Forget X": delete the line or the `me.md` entry, then confirm in one line.
+- "Forget X": forget it everywhere, not just its own line.
+  1. Grep `me.md` and all of `BRAIN.md` for X and its aliases, and the skills listed under **Skills** for X.
+  2. Delete X's own line or `me.md` entry.
+  3. In every other line that mentions X, remove the mention: drop it from `→` links, and reword or drop a sentence that only made sense with X. Delete a line that was only about X.
+  4. In a brain-made skill that depends on X, remove that part; if the skill is mostly about X, ask whether to delete the whole skill.
+  5. Confirm in one line, naming what else changed: "Forgot Dana; also removed her from Weekly report."
 - "What do you remember about me?" or "about X": show the matching lines in plain words, not the raw file.
 - "What skills have you made?": list the Skills lines.
 - "Stop learning" / "pause": set `learning: off` in `me.md`; only read from then on.

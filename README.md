@@ -63,16 +63,19 @@ The agent sorts what comes up before writing anything:
 | A lasting fact about you, or a preference for almost everything | `me.md` |
 | A person, place, account, device or project in your life | A Keywords line |
 | A correction ("no, I moved") | The old line is replaced right away |
-| A kind of request it has done for you before | A Recurring line, with a count |
+| A kind of task that could come back (a chore, a routine, a "find me…") | A Recurring line from the first time, with a count |
 
 - **When:** at the end of a reply, never in the middle of a task.
 - **How much:** at most two changes per conversation, updating a line before adding one.
 - **You see it:** one short line, like "Remembered: you prefer replies in Portuguese." Say "forget that" to undo it.
+- **Forgetting is thorough:** "forget Dana" removes her line and every mention of her elsewhere (links, other lines, the brain's own skills), and tells you what else changed.
 - **Never stored** unless you explicitly ask: passwords, codes, keys, card or account numbers, health, money or legal details, and private details about other people.
 
 ### Recurring requests become skills
 
-When the same kind of request comes back a **third** time (drafting the weekly report, finding cheap flights, cleaning up Downloads), the brain writes a skill for it:
+Each conversation starts fresh, so repetition can only be noticed if the first time was written down. The brain records any task that could come back as a Recurring line from its **first** occurrence (quietly, outside the two-changes limit), with your own words for it as aliases, so a differently worded request still matches. Lines that never come back expire.
+
+When the same kind of task comes back a **third** time (drafting the weekly report, finding cheap flights, cleaning up Downloads), the brain writes a skill for it:
 
 - a short `SKILL.md` in your skills folder, with the goal, the steps generalised from the times it did it, and your preferences for it;
 - a description in your own words, so the skill is picked up the next time you ask;
