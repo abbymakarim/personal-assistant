@@ -66,7 +66,7 @@ The agent sorts what comes up before writing anything:
 | A kind of task that could come back (a chore, a routine, a "find me…") | A Recurring line from the first time, counted once per conversation |
 
 - **When:** at the end of a reply, never in the middle of a task.
-- **How much:** at most two changes per conversation, updating a line before adding one.
+- **How much:** up to two profile or keyword changes per conversation. Corrections and explicit requests are exempt.
 - **You see it:** one short line, like "Remembered: you prefer replies in Portuguese." Say "forget that" to undo it.
 - **Forgetting is thorough:** "forget Dana" searches her name and aliases in `me.md`, `BRAIN.md` and the brain's own skills, removes her line and the references to her, keeps everything unrelated, and tells you what else changed.
 - **Never stored** unless you explicitly ask: passwords, codes, keys, card or account numbers, health, money or legal details, and private details about other people.
@@ -75,7 +75,7 @@ The agent sorts what comes up before writing anything:
 
 Each conversation starts fresh, so repetition can only be noticed if the first time was written down. The brain records any task that could come back as a Recurring line from its **first** occurrence (quietly, outside the two-changes limit), with your own words for it as aliases, so a differently worded request still matches. Lines that never come back expire.
 
-The count goes up at most once per conversation. When the same kind of task has come up in **three separate conversations** (drafting the weekly report, finding cheap flights, cleaning up Downloads), or earlier if you say it's a regular thing, the brain writes a skill for it:
+Before starting, the agent matches requests by intent and uses any matching skill. The count goes up at most once per conversation. When the same kind of task has come up in **three separate conversations** (drafting the weekly report, finding cheap flights, cleaning up Downloads), or earlier if you say it's a regular thing, the brain writes a skill for it:
 
 - a short `SKILL.md` in your skills folder, with the goal, the steps generalised from the times it did it, and your preferences for it;
 - a description in your own words, so the skill is picked up the next time you ask;
@@ -99,7 +99,7 @@ MISSING  line 11   skill ghost-skill: no ~/.claude/skills/ghost-skill/SKILL.md
 UNUSED   line 12   skill flight-search: not used in 354 days; ask whether to keep it
 ```
 
-It checks that `see` paths still exist, flags stale or undated lines, skills that were deleted or haven't been used, and warns when the keywords or `me.md` grow past their size. The agent fixes what it finds at the next natural moment.
+It flags duplicate labels and recurring tasks matching skill names, checks that `see` paths still exist, flags stale or undated lines, skills that were deleted or haven't been used, and warns when the keywords or `me.md` grow past their size. The agent fixes what it finds at the next natural moment.
 
 ---
 
@@ -166,7 +166,7 @@ install.sh
 - Store only what can't be looked up again. Derived facts go stale; the source doesn't.
 - One line per thing, replaced when it changes. Never two versions.
 - A hard size limit. Full means merge or drop.
-- Learn at the end of a reply, never mid-task, at most two changes a conversation, always said out loud.
+- Learn at the end of a reply, never mid-task, up to two routine profile or keyword changes per conversation.
 - Repetition, not guessing, decides when a skill is worth writing.
 - Old memory is a lead, confirmed before it's trusted.
 - Checks are a plain script; the agent decides what to change.
