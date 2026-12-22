@@ -7,7 +7,7 @@
     {
       "name": "brain",
       "source": "./",
-      "description": "A small personal memory for AI agents that learns from everyday chat and work."
+      "description": "A tiny brain for your AI assistant. It learns what's important to you, and why, instead of saving your chats."
     }
   ]
 }
