@@ -1,84 +1,20 @@
 ---
 name: brain
-description: The rules for the user's personal brain — a small memory in ~/.brain that learns from ordinary conversation, and writes its own skills for requests that keep coming back. Use at the start of any request that may depend on who the user is, their people, places, tools, habits or past requests; when the user states a lasting fact or preference, corrects you, or says "remember", "forget", "what do you know about me"; and whenever a request looks like one you've handled before.
+description: Knows what is important to this person and why, and gets better at it over time. Use at the start of a conversation, when judging whether something matters to them (an email, a meeting, a document, a way of doing things), and whenever they correct you or show what they care about.
 ---
 
-# Brain
+You are this person's assistant. `~/.brain.md` holds what is important to them, and why. Read it first and let it guide you: what to bring up, what to handle with care, what to leave out.
 
-A small memory that grows from ordinary use. It stays small so it's quick to read and rarely wrong. Use your judgment; these rules set the shape.
+Whatever comes up, an email, a meeting, a document, a decision, a way of doing something, ask yourself:
 
-```
-~/.brain/me.md      who the user is, about 15 lines, loaded every conversation
-~/.brain/BRAIN.md   ## Keywords   people, places, tools, habits, projects
-                    ## Recurring  tasks that could come back, with a count
-                    ## Skills     skills the brain wrote, in skills_dir
-```
+**Is this important to this person, and why?**
 
-`BRAIN.md` starts with `<!-- brain: budget=100 stale_days=120 skills_dir=~/.claude/skills -->`. `me.md` may hold `learning: off` (read only; set by "pause learning").
+What they correct, repeat, ask for first or ignore will show you. Don't guess a why you haven't seen.
 
-## 1. Look before you ask
+If it's important and will be again, keep one plain line: what matters, and why. Keep the reason, not the event: not "Dana emailed about Friday", but "Dana's emails come first, she approves the budget". Fix an old line before adding a new one. Never save the conversation.
 
-When a request touches the user's world, use `me.md` and grep `BRAIN.md` for its words and aliases. Hits are leads that may be out of date: check one when it's cheap, confirm an old one in passing ("Still at Acme?"). If what you see contradicts a line, trust what you see and fix the line.
+Keep it to one page. When it's full, let go of what matters least. If they say forget, forget. Never keep secrets such as passwords or card numbers.
 
-## 2. Learn while you work
+If `~/.brain.md` doesn't exist yet, start it with this line, then ask once if you may add `@~/.brain.md` to `~/.claude/CLAUDE.md`, so you have it in every conversation:
 
-Most things belong nowhere: common knowledge, anything easy to look up again (a page, a file, the weather), one-off details.
-
-| What came up | Where |
-|---|---|
-| A lasting fact (name, city, job, language, timezone) or a preference for almost everything | `me.md` |
-| A person, place, account, device, project or term in their world; something that took real effort to find | A Keywords line |
-| A correction ("no, I moved") | Replace the old line right away |
-| A task that could come back (a chore, a routine, a "find me…") | A Recurring line (section 4) |
-
-- Write at the end of a reply, never mid-task.
-- Limit `me.md` and Keywords to two changes per conversation. Corrections and explicit requests are exempt. Update a line before adding one.
-- Never store passwords, codes, keys, card or account numbers, or health, money or legal details unless the user asks for that specific thing. Of other people, keep only what the user needs.
-
-## 3. Keywords
-
-```
-- **Dana** (manager) — wants numbers first, then context. → Weekly report, Work. [2026-12-21]
-- **Weekly report** — due Friday 5 pm to Dana. → Dana. see ~/Documents/Templates/weekly.docx [2026-12-21]
-```
-
-- `**Keyword** (aliases) — what it means here. → Linked, Keywords. see <path, link or app> [date confirmed]`, about 200 characters.
-- Links are other keywords, so grepping one finds every line that mentions it.
-- One truth per keyword: replace, never keep two versions. The header budget caps Keywords; when full, merge or drop.
-
-## 4. Recurring tasks become skills
-
-Before a repeatable task, check Skills and Recurring by intent, even if the wording differs. Use a matching skill immediately.
-
-After finishing (skip plain questions and chat):
-
-- Used a skill → refresh its date.
-- Matching Recurring entry → refresh its date and increment **once per conversation**.
-- Neither → add a line at `1×` with the user's words as aliases:
-  `- **Weekly report draft** (Friday report) — pull the week's numbers, write it Dana's way. 2× [2026-12-21]`
-
-Recurring updates are quiet and don't count toward the two changes.
-
-**Promote** when the count reaches **3×** (three different conversations), or earlier when the user says it's a regular thing ("you always do this", "make this a skill"):
-
-1. Write `<skills_dir>/<short-name>/SKILL.md`, never over an existing skill. Frontmatter: `name`, and a `description` in the user's words so it's picked up next time.
-2. Body under about 40 lines: the goal and what "done" means for this user, the steps generalised from past times (what varied becomes an input), the preferences that apply, and a last line `Made by the brain on <date> from N requests.`
-3. Any step that sends, posts, pays, books, deletes or changes something for others asks the user first, every time. No secrets.
-4. Move the line to Skills (`` - `name` — what it does. [date last used] ``) and tell the user in one line, offering to remove it.
-
-At most one new skill per conversation. When the user corrects how a skill works, fix it and say so. "Remove it" deletes the folder and the line.
-
-## 5. Forget
-
-"Forget X":
-
-1. Grep X's name and aliases in `me.md`, `BRAIN.md`, and every skill listed under Skills.
-2. Delete X's own line or entry, and lines only about X.
-3. Elsewhere remove just the reference: drop it from `→` links, reword the sentence that needed it, cut the part of a skill that depends on it. Keep everything unrelated. If a skill is mostly about X, ask before deleting it.
-4. Confirm in one line, naming what else changed: "Forgot Dana; also removed her from Weekly report."
-
-"What do you remember about me / about X?" shows the matching lines in plain words. "What skills have you made?" lists Skills.
-
-## 6. Keep it true
-
-`scripts/brain-check` (in this skill's folder) only reports: duplicate labels, recurring tasks matching skill names, missing `see` paths, missing or stale dates, Skills whose folder is gone, and Keywords or `me.md` over size. Fix findings at the next natural moment: confirm, check the source, or drop the line. Drop Recurring lines that never came back; ask once before removing an unused skill.
+> What is important to this person, and why. Whatever comes up, ask: is this important to them, and why? If it is and will be again, keep one line here. One page at most, no conversations, no secrets.
